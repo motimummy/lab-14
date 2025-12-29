@@ -1,12 +1,7 @@
 'use server';
 
 import { z } from 'zod';
-import { type SuggestReasoningMultiplierOutput } from '@/ai/flows/suggest-reasoning-multiplier';
-
-const DYNAMIC_PRICING_API_URL =
-  'https://faas-blr1-8177d592.doserverless.co/api/v1/web/fn-4285f986-58c9-42df-bafc-343f1e07abc8/default/dynamic-ticket-pricing';
-const SUM_FUNCTION_API_URL =
-  'https://faas-blr1-8177d592.doserverless.co/api/v1/web/fn-4285f986-58c9-42df-bafc-343f1e07abc8/default/SumFunction';
+import { type SuggestReasoningMultiplierOutput, suggestReasoningMultiplier } from '@/ai/flows/suggest-reasoning-multiplier';
 
 const actionSchema = z.object({
   eventDemand: z.string(),
@@ -23,22 +18,7 @@ export async function getAISuggestion(
   }
 
   try {
-    const response = await fetch(DYNAMIC_PRICING_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      // Even if marketTrends is removed from UI, the API might expect it.
-      // We'll send a generic value.
-      body: JSON.stringify({ ...parsedInput.data, marketTrends: "General market conditions" }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      return { success: false, error: `API Error: ${response.status} ${response.statusText} - ${errorText}` };
-    }
-
-    const result: SuggestReasoningMultiplierOutput = await response.json();
+    const result = await suggestReasoningMultiplier(parsedInput.data);
     return { success: true, data: result };
   } catch (error) {
     console.error('API Error:', error);
@@ -53,6 +33,9 @@ const sumSchema = z.object({
   num1: z.coerce.number(),
   num2: z.coerce.number(),
 });
+
+const SUM_FUNCTION_API_URL =
+  'https://faas-blr1-8177d592.doserverless.co/api/v1/web/fn-4285f986-58c9-42df-bafc-343f1e07abc8/default/SumFunction';
 
 export async function getSum(
   input: z.infer<typeof sumSchema>

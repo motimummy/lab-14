@@ -65,7 +65,7 @@ export function PricePilotDashboard() {
 
   const baselinePrice = useMemo(() => (basePrice || 0) + (fees || 0), [basePrice, fees]);
   const finalPrice = useMemo(() => {
-    if (!apiResult) return null;
+    if (!apiResult || typeof apiResult.suggestedMultiplier !== 'number') return null;
     return baselinePrice * apiResult.suggestedMultiplier;
   }, [baselinePrice, apiResult]);
 
@@ -207,7 +207,7 @@ export function PricePilotDashboard() {
                     <p className="text-muted-foreground">Baseline Price</p>
                     <p className="font-bold text-lg">{formatCurrency(baselinePrice)}</p>
                   </div>
-                  {apiResult && finalPrice !== null && (
+                  {apiResult && typeof apiResult.suggestedMultiplier === 'number' && (
                     <>
                     <div className="flex justify-between items-center p-3 rounded-lg border">
                       <p className="text-muted-foreground">API Multiplier</p>

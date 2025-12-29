@@ -1,12 +1,15 @@
 'use server';
 
 import { z } from 'zod';
-import { type SuggestReasoningMultiplierOutput, suggestReasoningMultiplier } from '@/ai/flows/suggest-reasoning-multiplier';
+import { type SuggestReasoningMultiplierOutput } from '@/ai/flows/suggest-reasoning-multiplier';
 
 const actionSchema = z.object({
   eventDemand: z.string(),
   timingFactors: z.string(),
 });
+
+const DYNAMIC_PRICING_API_URL =
+  'https://faas-blr1-8177d592.doserverless.co/api/v1/web/fn-4285f986-58c9-42df-bafc-343f1e07abc8/default/dynamic-ticket-pricing';
 
 export async function getAISuggestion(
   input: z.infer<typeof actionSchema>
@@ -18,13 +21,26 @@ export async function getAISuggestion(
   }
 
   try {
-    const result = await suggestReasoningMultiplier(parsedInput.data);
-    return { success: true, data: result };
-  } catch (error) {
-    console.error('API Error:', error);
-    if (error instanceof Error) {
-      return { success: false, error: `Failed to get suggestion: ${error.message}` };
+    const response = await fetch(DYNAMIC_PRICING_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(parsedInput.data),
+    });
+
+    if (!response.ok) {
+       const errorText = await response.text();
+       return { success: false, error: `API Error: ${response.status} ${response.statusText} - ${errorText}` };
     }
+    const result = await response.json();
+    return { success: true, data: result };
+
+  } catch (error) {
+     console.error('API Error:', error);
+     if (error instanceof Error) {
+        return { success: false, error: `Failed to get suggestion: ${error.message}` };
+     }
     return { success: false, error: 'Failed to get suggestion. Please try again.' };
   }
 }

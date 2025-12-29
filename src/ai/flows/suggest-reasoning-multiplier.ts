@@ -1,8 +1,8 @@
 'use server';
 /**
- * @fileOverview This file defines a Genkit flow for suggesting a pricing multiplier based on market trends.
+ * @fileOverview This file defines a Genkit flow for suggesting a pricing multiplier based on event demand and timing.
  *
- * - suggestReasoningMultiplier - A function that suggests a pricing multiplier based on market trends.
+ * - suggestReasoningMultiplier - A function that suggests a pricing multiplier.
  * - SuggestReasoningMultiplierInput - The input type for the suggestReasoningMultiplier function.
  * - SuggestReasoningMultiplierOutput - The return type for the suggestReasoningMultiplier function.
  */
@@ -11,9 +11,6 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SuggestReasoningMultiplierInputSchema = z.object({
-  marketTrends: z
-    .string()
-    .describe('The current market trends and conditions relevant to pricing.'),
   eventDemand: z
     .string()
     .describe('The current demand for the event or product.'),
@@ -51,9 +48,8 @@ const prompt = ai.definePrompt({
   name: 'suggestReasoningMultiplierPrompt',
   input: {schema: SuggestReasoningMultiplierInputSchema},
   output: {schema: SuggestReasoningMultiplierOutputSchema},
-  prompt: `You are an expert pricing strategist. Analyze the provided market trends, event demand, and timing factors to suggest an optimal pricing multiplier.
+  prompt: `You are an expert pricing strategist. Analyze the provided event demand and timing factors to suggest an optimal pricing multiplier. Assume general positive market trends for a popular event.
 
-Market Trends: {{{marketTrends}}}
 Event Demand: {{{eventDemand}}}
 Timing Factors: {{{timingFactors}}}
 

@@ -1,4 +1,6 @@
 import { PricePilotDashboard } from '@/components/price-pilot-dashboard';
+import { SumCalculator } from '@/components/sum-calculator';
+import { Separator } from '@/components/ui/separator';
 import { Ticket } from 'lucide-react';
 
 export default function Home() {
@@ -11,14 +13,16 @@ export default function Home() {
           </div>
           <div>
             <h1 className="text-3xl font-bold font-headline text-foreground">
-              Price Pilot
+              Feature Showcase
             </h1>
             <p className="text-muted-foreground">
-              Dynamic ticket pricing powered by AI
+              Using your custom API endpoints
             </p>
           </div>
         </header>
         <PricePilotDashboard />
+        <Separator className="my-12" />
+        <SumCalculator />
       </div>
     </main>
   );
